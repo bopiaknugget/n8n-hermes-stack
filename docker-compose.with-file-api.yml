@@ -1,0 +1,60 @@
+services:
+  n8n:
+    image: n8nio/n8n:latest
+    container_name: n8n
+    restart: always
+    ports:
+      - "127.0.0.1:5678:5678"
+    environment:
+      - N8N_HOST=${N8N_DOMAIN}
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=https
+      - WEBHOOK_URL=${N8N_PUBLIC_URL}
+      - N8N_EDITOR_BASE_URL=${N8N_PUBLIC_URL}
+      - GENERIC_TIMEZONE=${GENERIC_TIMEZONE}
+      - TZ=${TZ}
+      - N8N_SECURE_COOKIE=true
+      - N8N_PROXY_HOPS=1
+      - N8N_ENCRYPTION_KEY=${N8N_ENCRYPTION_KEY}
+    volumes:
+      - n8n_data:/home/node/.n8n
+    networks:
+      - ai_net
+
+  hermes:
+    build:
+      context: ./hermes-api
+      dockerfile: Dockerfile
+    container_name: hermes
+    restart: always
+    expose:
+      - "3000"
+    environment:
+      - PORT=3000
+      - HERMES_API_TOKEN=${HERMES_API_TOKEN}
+      - TZ=${TZ}
+    networks:
+      - ai_net
+
+  # Optional placeholder for later.
+  # In phase 2, implement file-api as another private service.
+  # n8n will call: http://file-api:4000/search
+  # file-api:
+  #   build:
+  #     context: ./file-api
+  #     dockerfile: Dockerfile
+  #   container_name: file-api
+  #   restart: always
+  #   expose:
+  #     - "4000"
+  #   volumes:
+  #     - ./storage/files:/files:ro
+  #   networks:
+  #     - ai_net
+
+volumes:
+  n8n_data:
+
+networks:
+  ai_net:
+    driver: bridge

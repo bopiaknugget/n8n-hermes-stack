@@ -1,0 +1,14 @@
+{
+  "method": "POST",
+  "url": "http://hermes:3000/route",
+  "headers": {
+    "Authorization": "Bearer CHANGE_THIS_INTERNAL_HERMES_TOKEN",
+    "Content-Type": "application/json"
+  },
+  "body": {
+    "user_id": "={{ $json.body.events[0].source.userId }}",
+    "reply_token": "={{ $json.body.events[0].replyToken }}",
+    "message": "={{ $json.body.events[0].message.text }}",
+    "channel": "line"
+  }
+}
